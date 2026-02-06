@@ -29,6 +29,7 @@ doxygen/html
 doxygen/latex
 /release
 /out
+logs/
 
 .deps
 *.swp
@@ -77,6 +78,8 @@ pioneer-profile.lib
 pioneer.lib
 pioneer-x64*.lib
 pioneer-*.tar.*
+sphere_x64.lib
+sphereD_x64.lib
 
 *.vcxproj.user
 *.user

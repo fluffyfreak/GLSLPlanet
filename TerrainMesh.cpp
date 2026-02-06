@@ -172,12 +172,14 @@ static const int geo_sphere_edge_friends[6][4] = {
 
 void TerrainMesh::BuildFirstPatches()
 {
-	assert(nullptr==mGeoPatchContext);
+	if (!mGeoPatchContext)
+	{
 #if TEST_CASE
-	mGeoPatchContext = new TerrainPatchContext(9);
+		mGeoPatchContext = new TerrainPatchContext(9);
 #else
-	mGeoPatchContext = new TerrainPatchContext(29);
+		mGeoPatchContext = new TerrainPatchContext(29);
 #endif
+	}
 	assert(nullptr!=mGeoPatchContext);
 
 	// generate root face patches of the cube/sphere
@@ -207,5 +209,29 @@ void TerrainMesh::BuildFirstPatches()
 	/*for (int i=0; i<NUM_PATCHES; i++) {
 		mGeoPatches[i]->GenerateMesh();
 	}*/
+}
+
+
+size_t TerrainMesh::GetNumberOfHeightmapGenerators() const 
+{ 
+	return mGeoPatchContext ? mGeoPatchContext->GetNumberOfHeightmapGenerators() : 0;
+}
+
+size_t TerrainMesh::GetCurrentHeightmapProgIndex() const 
+{ 
+	return mGeoPatchContext ? mGeoPatchContext->GetCurrentHeightmapProgIndex() : 0;
+}
+
+void TerrainMesh::Reset(const size_t newGeneratorIndex)
+{
+	for (int i = 0; i < NUM_PATCHES; i++) {
+		delete mGeoPatches[i];
+		mGeoPatches[i] = nullptr;
+	}
+
+	if (mGeoPatchContext)
+	{
+		mGeoPatchContext->SetCurrentHeightmapProgIndex(newGeneratorIndex);
+	}
 }
 

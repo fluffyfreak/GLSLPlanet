@@ -252,14 +252,14 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 	// load the quad terrain shader(s)
 	static const std::string shaderFilenames[] = {
 		"terrains/Warping.glsl",
-		//"terrains/TerrainHeightShaderFun.glsl",
+		"terrains/TerrainHeightShaderFun.glsl",
 		""
 	};
 	vecBindings noiseyBinding;
 	noiseyBinding.push_back( ShaderBindPair("noise_lib.glsl",eFragShader) );
 	noiseyBinding.push_back( ShaderBindPair("noise_feature_lib.glsl",eFragShader) );
 	int shdFnameIdx=0;
-	mCurrentHeightmapProg = 0;//mHeightmapProgs.size()-1;
+	mCurrentHeightmapProg = 0xFFFFFFFFFFFFFFFF;
 	const std::string hmap_gen_vert_program("heightmap_gen.vert");
 	const std::string hmap_gen_frag_program("heightmap_gen.frag");
 	while(shaderFilenames[shdFnameIdx][0] != '\0')
@@ -268,7 +268,7 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 		SHeightmapGen hProg;
 		
 		const bool success = LoadShader(hProg.prog, hmap_gen_vert_program, hmap_gen_frag_program, noiseyBinding);
-		if(success) {
+		if(success && (0xFFFFFFFFFFFFFFFF == mCurrentHeightmapProg)) {
 			mCurrentHeightmapProg = shdFnameIdx;
 		}
 		hProg.v0			= glGetUniformLocation(hProg.prog, "v0");

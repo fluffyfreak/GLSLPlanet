@@ -17,8 +17,10 @@
 // Include GLM
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/quaternion.hpp>
 
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
@@ -45,6 +47,12 @@ extern "C" {
 	__declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
 }
 #endif
+
+#define USE_POLAR_COORDS 0
+
+#define M_PI   3.14159265358979323846264338327950288f
+#define DEGTORAD(angleInDegrees) ((angleInDegrees) * M_PI / 180.0f)
+#define RADTODEG(angleInRadians) ((angleInRadians) * 180.0f / M_PI)
 
 namespace NKeyboard {
 	enum EKeyStates {
@@ -90,8 +98,10 @@ void ScrollFunc(GLFWwindow *pWnd, double x, double y)
 struct TFPSCamera
 {
 	glm::vec3 pos;
-	glm::vec3 rot;
+	glm::quat qrot;
 } fpsCamera;
+
+glm::vec3 samplingPos;
 
 void ShowImguiWindow()
 {
@@ -121,8 +131,80 @@ void ShowImguiWindow()
 		return;
 	}
 
+	// Basic info
+	ImGuiContext& g = *ImGui::GetCurrentContext();
+	ImGuiIO& io = g.IO;
+	ImGui::Text("Dear ImGui %s", ImGui::GetVersion());
+	ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+	//ImGui::Text("%d vertices, %d indices (%d triangles)", io.MetricsRenderVertices, io.MetricsRenderIndices, io.MetricsRenderIndices / 3);
+	//ImGui::Text("%d visible windows, %d current allocations", io.MetricsRenderWindows, g.DebugAllocInfo.TotalAllocCount - g.DebugAllocInfo.TotalFreeCount);
+	//SameLine(); if (SmallButton("GC")) { g.GcCompactAll = true; }
+
+	ImGui::Separator();
+
 	// Always end
 	ImGui::End();
+}
+
+void HackyImguiWindow(TerrainMesh* _pSphere)
+{
+	// Exceptionally add an extra assert here for people confused about initial Dear ImGui setup
+	// Most functions would normally just assert/crash if the context is missing.
+	IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing Dear ImGui context. Refer to examples app!");
+
+	bool* p_open = nullptr;
+	ImGuiWindowFlags window_flags = ImGuiWindowFlags_MenuBar;
+	window_flags |= ImGuiWindowFlags_NoTitleBar;
+	window_flags |= ImGuiWindowFlags_NoScrollbar;
+	//window_flags |= ImGuiWindowFlags_MenuBar;
+	window_flags |= ImGuiWindowFlags_NoMove;
+	window_flags |= ImGuiWindowFlags_NoResize;
+	window_flags |= ImGuiWindowFlags_NoCollapse;
+	window_flags |= ImGuiWindowFlags_NoNav;
+	window_flags |= ImGuiWindowFlags_NoBackground;
+	window_flags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
+	window_flags |= ImGuiWindowFlags_NoDecoration;
+	window_flags |= ImGuiWindowFlags_NoInputs;
+	window_flags |= ImGuiWindowFlags_NoSavedSettings;
+	//if (unsaved_document)   window_flags |= ImGuiWindowFlags_UnsavedDocument;
+	//if (no_close)           p_open = NULL; // Don't pass our bool* to Begin
+
+	// Main body of the Demo window starts here.
+	if (!ImGui::Begin("Menu", p_open, window_flags))
+	{
+		// Early out if the window is collapsed, as an optimization.
+		ImGui::End();
+		return;
+	}
+
+	// Basic info
+	ImGuiContext& g = *ImGui::GetCurrentContext();
+	ImGuiIO& io = g.IO;
+	ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+	//SameLine(); if (SmallButton("GC")) { g.GcCompactAll = true; }
+
+	ImGui::Text("fpsCamera pos (%.2f | %.2f | %.2f)", fpsCamera.pos.x, fpsCamera.pos.y, fpsCamera.pos.z);
+	ImGui::Text("samplingPos   (%.2f | %.2f | %.2f)", samplingPos.x, samplingPos.y, samplingPos.z);
+
+	ImGui::Text("Terrain Split Requests - %ld, Results - %ld", _pSphere->GetNumSplitRequestsPending(), _pSphere->GetNumSplitResultsPending());
+
+	ImGui::Separator();
+
+	// Always end
+	ImGui::End();
+}
+
+void QuaternionRotate(glm::quat &toRot, const glm::vec3& axis, float angle)
+{
+	float angleRad = glm::radians(angle);
+	auto& axisNorm = glm::normalize(axis);
+
+	float w = glm::cos(angleRad / 2.0f);
+	float v = glm::sin(angleRad / 2.0f);
+	glm::vec3 qv = axisNorm * v;
+
+	glm::quat quaternion(w, qv);
+	toRot = toRot * quaternion;
 }
 
 int main()
@@ -141,8 +223,8 @@ int main()
 	GLFWmonitor *PrimaryMonitor = glfwGetPrimaryMonitor();
 
 	const GLFWvidmode* mode = glfwGetVideoMode(PrimaryMonitor);
-	const int screen_width = mode->width - (mode->width >> 2);
 	const int screen_height = mode->height - (mode->height >> 2);
+	const int screen_width = Clamp((double)(mode->width - (mode->width >> 2)), (double)screen_height, screen_height * 1.7777778);
 	const int screen_x_offset = (mode->width - screen_width) >> 1;
 	const int screen_y_offset = (mode->height - screen_height) >> 1;
 
@@ -157,6 +239,7 @@ int main()
 	}
 
 	glfwMakeContextCurrent(PrimaryWindow);
+	glfwSwapInterval(1);
 	glfwSetWindowCloseCallback(PrimaryWindow, WindowCloseFunc);
 
 	int major, minor, rev;
@@ -198,6 +281,7 @@ int main()
 	// Ensure we can capture the escape key being pressed below
 	glfwSetInputMode( PrimaryWindow, GLFW_STICKY_KEYS, GL_TRUE );
 	glfwSetCursorPos( PrimaryWindow, screen_width/2, screen_height/2);
+	
 
 	// Set color and depth clear value
     glClearDepth(1.0f);
@@ -232,7 +316,6 @@ int main()
 	////////////////////////////////////////////////////////////////
 
 	fpsCamera.pos = glm::vec3(0.f, 0.f, -37.5f); // Camera is here
-	fpsCamera.rot = glm::vec3(0.f, 0.f, 0.f);    // Orientation
 
 	////////////////////////////////////////////////////////////////
 
@@ -242,7 +325,7 @@ int main()
 	float	screenHighf = float(screen_height);
 	float	aspect = screenWidef / screenHighf;
 
-	int xprev=0, yprev=0;
+	double xprev=0, yprev=0;
 	float theta=0.0f, phi=0.0f;
 #ifdef _DEBUG
 	float cube_theta=0.0f, cube_phi=0.0f;
@@ -255,6 +338,7 @@ int main()
 	bool bUseWireframe = false;
 	bool bShowDemo = false;
 	bool bShowMenu = false;
+	bool bUseSamplerPos = false;
 
 	glfwSetScrollCallback(PrimaryWindow, ScrollFunc);
 
@@ -269,7 +353,40 @@ int main()
 	ImGui_ImplGlfw_InitForOpenGL(PrimaryWindow, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
 	ImGui_ImplOpenGL3_Init();
 
+	float movementSpeed = 0.1;
+	float rotationSpeed = 0.1;
+	float rollSpeed = 1.f;
+
+	double prevTime = glfwGetTime();
+	char windowTitle[256] = { 0 };
+	constexpr size_t NUM_SMOOTH_DT_SAMPLES = 128;
+	double smoothDeltaTimeBuffer[NUM_SMOOTH_DT_SAMPLES] = { 0.0 };
+	size_t smoothDTIter = 0;
 	do {
+		double currTime = glfwGetTime();
+		double deltaTime = (currTime - prevTime);
+		prevTime = currTime;
+		if (deltaTime <= 0.0004) {
+			_sleep(0);
+		}
+
+		////////////////////////////////////////////////////////////////
+		// sanity check
+		if (!pSphere)
+			continue;
+		
+		smoothDeltaTimeBuffer[smoothDTIter] = deltaTime;
+		++smoothDTIter;
+		smoothDTIter = smoothDTIter % NUM_SMOOTH_DT_SAMPLES;
+		double smoothedDeltaTime = 0.0;
+		for (size_t i = 0; i < NUM_SMOOTH_DT_SAMPLES; i++)
+		{
+			smoothedDeltaTime += smoothDeltaTimeBuffer[i];
+		}
+		smoothedDeltaTime /= (double)NUM_SMOOTH_DT_SAMPLES;
+		snprintf(windowTitle, 256, "Sphere - %.2lf(ms), fps - ~%.2lf", smoothedDeltaTime * 1000.0, 1000.0 / (smoothedDeltaTime * 1000.0));
+		glfwSetWindowTitle(PrimaryWindow, windowTitle);
+
 		////////////////////////////////////////////////////////////////
 		// handle resizing the screen/window
 		glfwGetWindowSize(PrimaryWindow, &screenWide, &screenHigh);
@@ -283,19 +400,32 @@ int main()
 		ImGui::NewFrame();
 		if (bShowDemo) ImGui::ShowDemoWindow(); // Show demo window! :)
 		if (bShowMenu) ShowImguiWindow();
+		HackyImguiWindow(pSphere);
 
 		////////////////////////////////////////////////////////////////
 		// update the key input
-		if (NKeyboard::GetKeyState(GLFW_KEY_Q) == NKeyboard::eKeyPressed) {
+		if (NKeyboard::GetKeyState(GLFW_KEY_T) == NKeyboard::eKeyPressed) {
 			bUseWireframe = !bUseWireframe;
 		}
 
-		if (NKeyboard::GetKeyState(GLFW_KEY_R) == NKeyboard::eKeyPressed) {
-			bShowDemo = !bShowDemo;
-		}
-		if (NKeyboard::GetKeyState(GLFW_KEY_E) == NKeyboard::eKeyPressed) {
+		//if (NKeyboard::GetKeyState(GLFW_KEY_R) == NKeyboard::eKeyPressed) {
+		//	bShowDemo = !bShowDemo;
+		//}
+		if (NKeyboard::GetKeyState(GLFW_KEY_I) == NKeyboard::eKeyPressed) {
 			bShowMenu = !bShowMenu;
 		}
+
+		if (NKeyboard::GetKeyState(GLFW_KEY_C) == NKeyboard::eKeyPressed) {
+			bUseSamplerPos = !bUseSamplerPos;
+		}
+
+		if (NKeyboard::GetKeyState(GLFW_KEY_X) == NKeyboard::eKeyPressed) {
+			size_t currIdx = pSphere->GetCurrentHeightmapProgIndex();
+			++currIdx;
+			currIdx = currIdx % pSphere->GetNumberOfHeightmapGenerators();
+			pSphere->Reset(currIdx);
+		}
+		
 
 		////////////////////////////////////////////////////////////////
 		// update the user mouse input
@@ -306,30 +436,32 @@ int main()
 				zoomDist = Clamp<float>(zoomDist, -100.0f, 0.0f);
 				mouseW = 0;
 			}
-
+			
 			{
 				double x, y;
 				glfwGetCursorPos(PrimaryWindow, &x, &y);
-				const int xDiff = int(x - double(xprev));
-				const int yDiff = int(y - double(yprev));
-				xprev = int(x);
-				yprev = int(y);
+				const double xDiff = (x - xprev);
+				const double yDiff = (y - yprev);
+				xprev = x;
+				yprev = y;
 				static const float phi_limit = 80.0f;
 				if (GLFW_PRESS == glfwGetMouseButton(PrimaryWindow, GLFW_MOUSE_BUTTON_LEFT)) {
-					theta += float(xDiff) * 0.1f;
-					phi += float(yDiff) * 0.1f;
-					phi = Clamp<float>(phi, -phi_limit, phi_limit);
-					fpsCamera.rot.x = phi;
-					fpsCamera.rot.y = theta;
+					theta = float(xDiff) * rotationSpeed;
+					phi = float(yDiff) * rotationSpeed;
+
+					glm::vec3 left = glm::vec3(1.f, 0.f, 0.f) * fpsCamera.qrot;
+					glm::vec3 up = glm::vec3(0.f, 1.f, 0.f) * fpsCamera.qrot;
+					QuaternionRotate(fpsCamera.qrot, glm::normalize(up), theta);
+					QuaternionRotate(fpsCamera.qrot, glm::normalize(left), phi);
 				}
 				else if (GLFW_PRESS == glfwGetMouseButton(PrimaryWindow, GLFW_MOUSE_BUTTON_RIGHT)) {
-					// rotate/move the campos
+					// rotate/move the samplingPos
 					sample_pt_theta -= float(xDiff) * 0.2f;
 					sample_pt_phi += float(yDiff) * 0.2f;
 					sample_pt_phi = Clamp<float>(sample_pt_phi, -phi_limit, phi_limit);
 				}
 				else if (GLFW_PRESS == glfwGetMouseButton(PrimaryWindow, GLFW_MOUSE_BUTTON_MIDDLE)) {
-					// rotate/move the campos
+					// rotate/move the samplingPos
 					sample_pt_theta -= float(xDiff) * 0.2f;
 					sample_pt_phi += float(yDiff) * 0.2f;
 					sample_pt_phi = Clamp<float>(sample_pt_phi, -phi_limit, phi_limit);
@@ -340,9 +472,9 @@ int main()
 		////////////////////////////////////////////////////////////////
 		// Compute the MVP matrix from keyboard and mouse input
 		// Projection matrix : 45° Field of View, 4:3 ratio, display range : 0.1 unit <-> 1000 units
-		glm::mat4 ProjectionMatrix = glm::perspective(90.0f, aspect, 0.1f, 1000.f);
+		glm::mat4 ProjectionMatrix = glm::perspective(45.0f, aspect, 0.1f, 1000.f);
 		
-#if 1
+#if USE_POLAR_COORDS
 		// Polar Camera matrix
 		glm::mat4 ViewMatrix;
 		ViewMatrix = glm::translate(ViewMatrix, glm::vec3(0.f, 0.f, (-geoSphereRadius) + zoomDist));
@@ -350,29 +482,38 @@ int main()
 		ViewMatrix = glm::rotate(ViewMatrix, glm::radians(theta), glm::vec3(0.f, 1.f, 0.f));
 #else
 		// fps camera stuff
-		glm::mat4 matty(1.0f);
-		//matty = glm::rotate(matty, glm::radians(fpsCamera.rot.z), glm::vec3(0.f, 0.f, 1.f));
-		matty = glm::rotate(matty, glm::radians(fpsCamera.rot.y), glm::vec3(0.f, 1.f, 0.f));
-		matty = glm::rotate(matty, glm::radians(fpsCamera.rot.x), glm::vec3(1.f, 0.f, 0.f));
 
-		const glm::vec3 dir = glm::vec3(matty * glm::vec4(0.f, 0.f, 1.f, 1.f));
-		const glm::vec3 up = glm::vec3(matty * glm::vec4(0.f, 1.f, 0.f, 1.f));
-		const glm::vec3 right = glm::cross(dir, up);
+		glm::vec3 left = glm::normalize(glm::vec3(1.f, 0.f, 0.f) * fpsCamera.qrot);
+		glm::vec3 up = glm::normalize(glm::vec3(0.f, 1.f, 0.f) * fpsCamera.qrot);
+		glm::vec3 forward = glm::normalize(glm::vec3(0.f, 0.f, 1.f) * fpsCamera.qrot);
 
-		if (NKeyboard::GetKeyState('W') == NKeyboard::eKeyHeld)
-			fpsCamera.pos += dir;
-		else if (NKeyboard::GetKeyState('A') == NKeyboard::eKeyHeld)
-			fpsCamera.pos -= right;
-		else if (NKeyboard::GetKeyState('S') == NKeyboard::eKeyHeld)
-			fpsCamera.pos -= dir;
-		else if (NKeyboard::GetKeyState('D') == NKeyboard::eKeyHeld)
-			fpsCamera.pos += right;
+		if (NKeyboard::GetKeyState(GLFW_KEY_W) == NKeyboard::eKeyHeld)
+			fpsCamera.pos += (forward * movementSpeed);
+		if (NKeyboard::GetKeyState(GLFW_KEY_A) == NKeyboard::eKeyHeld)
+			fpsCamera.pos += (left * movementSpeed);
+		if (NKeyboard::GetKeyState(GLFW_KEY_S) == NKeyboard::eKeyHeld)
+			fpsCamera.pos -= (forward * movementSpeed);
+		if (NKeyboard::GetKeyState(GLFW_KEY_D) == NKeyboard::eKeyHeld)
+			fpsCamera.pos -= (left * movementSpeed);
+		if (NKeyboard::GetKeyState(GLFW_KEY_F) == NKeyboard::eKeyHeld)
+			fpsCamera.pos -= (up * movementSpeed);
+		if (NKeyboard::GetKeyState(GLFW_KEY_R) == NKeyboard::eKeyHeld)
+			fpsCamera.pos += (up * movementSpeed);
 		
-		const glm::vec3 tar = fpsCamera.pos + dir;
+		if (NKeyboard::GetKeyState(GLFW_KEY_Q) == NKeyboard::eKeyHeld) {
+			glm::vec3 forward = glm::vec3(0.f, 0.f, 1.f) * fpsCamera.qrot;
+			QuaternionRotate(fpsCamera.qrot, glm::normalize(forward), rollSpeed);
+		}
+		else if (NKeyboard::GetKeyState(GLFW_KEY_E) == NKeyboard::eKeyHeld) {
+			glm::vec3 forward = glm::vec3(0.f, 0.f, 1.f) * fpsCamera.qrot;
+			QuaternionRotate(fpsCamera.qrot, glm::normalize(forward), -rollSpeed);
+		}
+		
+		const glm::vec3 tar = fpsCamera.pos + forward;
 		const glm::mat4 ViewMatrix =	glm::lookAt(
 											fpsCamera.pos,	// Camera is here
 											tar,			// and looks here : at the same position, plus "direction"
-											up				// Head is up (set to 0,-1,0 to look upside-down)
+											up			// Head is up (set to 0,-1,0 to look upside-down)
 										);
 #endif
 		glm::mat4 ModelMatrix	= glm::mat4(1.0);
@@ -380,11 +521,19 @@ int main()
 
 		////////////////////////////////////////////////////////////////
 		// update, and possibly render the terrain for the sphere
-		glm::mat4 samplePtMat;
-		samplePtMat = glm::rotate(samplePtMat, glm::radians(sample_pt_phi), glm::vec3(0.f, 0.f, 1.f));
-		samplePtMat = glm::rotate(samplePtMat, glm::radians(sample_pt_theta), glm::vec3(0.f, 1.f, 0.f));
-		const glm::vec4 campos(1.0f, 0.0f, 0.0f, 1.0f);
-		pSphere->Update(glm::vec3(campos*samplePtMat));
+		if (bUseSamplerPos)
+		{
+			glm::mat4 samplePtMat;
+			samplePtMat = glm::rotate(samplePtMat, glm::radians(sample_pt_phi), glm::vec3(0.f, 0.f, 1.f));
+			samplePtMat = glm::rotate(samplePtMat, glm::radians(sample_pt_theta), glm::vec3(0.f, 1.f, 0.f));
+			const glm::vec4 surfaceOrigin(1.0f, 0.0f, 0.0f, 1.0f);
+			samplingPos = glm::vec3(surfaceOrigin * samplePtMat);
+			pSphere->Update(samplingPos);
+		}
+		else
+		{
+			pSphere->Update(glm::normalize(fpsCamera.pos));
+		}
 
 		////////////////////////////////////////////////////////////////
 		// Render the main scene
@@ -399,10 +548,11 @@ int main()
 		// render the bloody sphere here
 		if(bUseWireframe) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
-		}
-		pSphere->Render(ViewMatrix,ModelMatrix,MVP);
-		if(bUseWireframe) {
+			pSphere->Render(ViewMatrix,ModelMatrix,MVP);
 			glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+		}
+		else {
+			pSphere->Render(ViewMatrix, ModelMatrix, MVP);
 		}
 
 		glUseProgram(0);
@@ -413,6 +563,7 @@ int main()
 
 		// Swap buffers
 		glfwSwapBuffers(PrimaryWindow);
+		
 		checkGLError();
         glfwPollEvents();
 

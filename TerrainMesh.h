@@ -96,6 +96,13 @@ public:
 	bool AddSplitRequest(SSplitRequestDescription *desc);
 	void ProcessSplitRequests();
 	void ProcessSplitResults();
+
+	size_t GetNumberOfHeightmapGenerators() const;
+	size_t GetCurrentHeightmapProgIndex() const;
+	void Reset(const size_t newGeneratorIndex);
+
+	size_t GetNumSplitRequestsPending() const { return mSplitRequestDescriptions.size(); }
+	size_t GetNumSplitResultsPending() const { return mSplitResult.size(); }
 };
 
 #endif //__TERRAINMESH_H__
