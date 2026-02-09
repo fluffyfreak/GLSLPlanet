@@ -453,18 +453,25 @@ int main()
 					glm::vec3 up = glm::vec3(0.f, 1.f, 0.f) * fpsCamera.qrot;
 					QuaternionRotate(fpsCamera.qrot, glm::normalize(up), theta);
 					QuaternionRotate(fpsCamera.qrot, glm::normalize(left), phi);
+					glfwSetInputMode(PrimaryWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 				}
 				else if (GLFW_PRESS == glfwGetMouseButton(PrimaryWindow, GLFW_MOUSE_BUTTON_RIGHT)) {
 					// rotate/move the samplingPos
 					sample_pt_theta -= float(xDiff) * 0.2f;
 					sample_pt_phi += float(yDiff) * 0.2f;
 					sample_pt_phi = Clamp<float>(sample_pt_phi, -phi_limit, phi_limit);
+					glfwSetInputMode(PrimaryWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 				}
 				else if (GLFW_PRESS == glfwGetMouseButton(PrimaryWindow, GLFW_MOUSE_BUTTON_MIDDLE)) {
 					// rotate/move the samplingPos
 					sample_pt_theta -= float(xDiff) * 0.2f;
 					sample_pt_phi += float(yDiff) * 0.2f;
 					sample_pt_phi = Clamp<float>(sample_pt_phi, -phi_limit, phi_limit);
+					glfwSetInputMode(PrimaryWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+				}
+				else
+				{
+					glfwSetInputMode(PrimaryWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 				}
 			}
 		}
