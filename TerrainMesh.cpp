@@ -111,7 +111,7 @@ void TerrainMesh::ProcessSplitRequests()
 			// Create the texture itself without any data
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, 
 				mGeoPatchContext->fboWidth(), mGeoPatchContext->fboWidth(), 
-				0, GL_LUMINANCE, GL_FLOAT, nullptr);
+				0, GL_RED, GL_FLOAT, nullptr);
 			checkGLError();
 		
 			// Bad filtering needed

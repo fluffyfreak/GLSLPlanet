@@ -248,6 +248,19 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 		}
 	}
 
+	GLfloat* pUV = mUVs;
+	const float fracStep = meshLerpStep();
+	for (uint32_t y = 0; y < mEdgeLen; y++) {
+		for (uint32_t x = 0; x < mEdgeLen; x++) {
+			const float xfrac = float(x) * fracStep;
+			const float yfrac = float(y) * fracStep;
+			assert(xfrac <= 1.0 && yfrac <= 1.0);
+			*(pUV++) = xfrac;
+			*(pUV++) = yfrac;
+		}
+	}
+	assert(pUV == &mUVs[NUM_MESH_VERTS() * 2]);
+
 	////////////////////////////////////////////////////////////////
 	// load the quad terrain shader(s)
 	static const std::string shaderFilenames[] = {
@@ -360,7 +373,7 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 
 	//// now create the VBO
 	//assert(nullptr==mVBO);
-	//mVBO = new CGLvbo( NUM_MESH_VERTS(), &vertexs()[0], nullptr, uvs() );
+	//mVBO = new GLVbo( NUM_MESH_VERTS(), &vertexs()[0], nullptr, uvs() );
 }
 
 // destructor
@@ -389,7 +402,7 @@ void TerrainPatchContext::renderHeightmap(
 	}
 #else
 	// bind the framebuffer
-	ScopedBindRelease<CGLfbo> fbo(mFBO);
+	ScopedBindRelease<GLFbo> fbo(mFBO);
 
 	// setup to render to the fbo
 	glViewport(0, 0, mFBO.Width(), mFBO.Height());

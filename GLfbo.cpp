@@ -8,7 +8,7 @@
 #include <cassert>
 
 
-CGLfbo::CGLfbo(const uint32_t width, const uint32_t height) 
+GLFbo::GLFbo(const uint32_t width, const uint32_t height) 
 	: mWidth(width), mHeight(height)
 {
 	// 1) Create a framebuffer object 
@@ -29,8 +29,7 @@ CGLfbo::CGLfbo(const uint32_t width, const uint32_t height)
 	checkGLError();
  
 	// Give an empty image to OpenGL ( the last "0" )
-	//glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, mWidth, mHeight, 0, GL_RED, GL_FLOAT, 0);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, mWidth, mHeight, 0, GL_LUMINANCE, GL_FLOAT, 0);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, mWidth, mHeight, 0, GL_RED, GL_FLOAT, 0);
 	checkGLError();
  
 	// Poor filtering. Needed !
@@ -57,7 +56,7 @@ CGLfbo::CGLfbo(const uint32_t width, const uint32_t height)
 	Release();
 }
 
-CGLfbo::~CGLfbo() {
+GLFbo::~GLFbo() {
 	if(glIsTexture(mTexture)==GL_TRUE) {
 		glDeleteTextures(1, &mTexture);
 		checkGLError();
@@ -68,19 +67,19 @@ CGLfbo::~CGLfbo() {
 	}
 }
 
-void CGLfbo::Bind() const {
+void GLFbo::Bind() const {
 	// Activate the framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, mFBO);
 	checkGLError();
 }
 
-void CGLfbo::Release() const {
+void GLFbo::Release() const {
 	// Disable the framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	checkGLError();
 }
 
-//void CGLfbo::GetData(float *data) const {
+//void GLFbo::GetData(float *data) const {
 //	glBindTexture(GL_TEXTURE_2D, mTexture);
 //	checkGLError();
 //	glGetTexImage(GL_TEXTURE_2D,0,GL_LUMINANCE,GL_FLOAT,&data[0]);
@@ -89,7 +88,7 @@ void CGLfbo::Release() const {
 //	checkGLError();
 //}
 
-void CGLfbo::SetTexture(const uint32_t tex) const
+void GLFbo::SetTexture(const uint32_t tex) const
 {
 	glFramebufferTexture2D(GL_FRAMEBUFFER,
  		GL_COLOR_ATTACHMENT0,
@@ -98,7 +97,7 @@ void CGLfbo::SetTexture(const uint32_t tex) const
  		0);
 }
 
-void CGLfbo::CopyTexture(const uint32_t target) const
+void GLFbo::CopyTexture(const uint32_t target) const
 {
 	glBindTexture(GL_TEXTURE_2D, target);
 	checkGLError();

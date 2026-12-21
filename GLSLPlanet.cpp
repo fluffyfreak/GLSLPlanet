@@ -286,7 +286,8 @@ int main()
 	// Set color and depth clear value
     glClearDepth(1.0f);
 	// Dark blue background
-	glClearColor(0.0f, 0.05f, 0.1f, 0.0f);
+	//glClearColor(0.0f, 0.05f, 0.1f, 0.0f);
+	glClearColor(0.0f, 0.005f, 0.01f, 0.0f);
 	//glClearColor(100/255.f, 149/255.f, 237/255.f, 0.0f);
 	checkGLError();
 
@@ -300,7 +301,7 @@ int main()
 	glEnable(GL_CULL_FACE);
 	//glCullFace(GL_FRONT);
 	checkGLError();
-	//glDisable(GL_CULL_FACE);
+	glDisable(GL_CULL_FACE);
 
 	// a little aside, this calculates the radius(R) of a torus
 	// the generates 1g for a given rpm.
@@ -554,9 +555,11 @@ int main()
 		////////////////////////////////////////////////////////////////
 		// render the bloody sphere here
 		if(bUseWireframe) {
+			glDisable(GL_CULL_FACE);
 			glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
 			pSphere->Render(ViewMatrix,ModelMatrix,MVP);
 			glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+			glEnable(GL_CULL_FACE);
 		}
 		else {
 			pSphere->Render(ViewMatrix, ModelMatrix, MVP);

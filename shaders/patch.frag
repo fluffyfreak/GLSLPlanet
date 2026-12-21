@@ -19,6 +19,8 @@ varying vec2 uv;
 void main()
 {
 	vec3 lightDir = normalize(vec3(1.0,0.0,1.0));
+	//vec3 n = normalize(normal);
+	//vec3 n = normalize((V * M * vec4(normal,0)).xyz);
 	vec3 n = normalize(normal);
 
 #if 0
@@ -28,4 +30,6 @@ void main()
 	float intensity = texture2D(texHeightmap, uv).r + 0.25;
 	gl_FragColor = in_colour * intensity;
 #endif
+	gl_FragColor = vec4(uv.x, 0.125, uv.y, 1.0);
+	//gl_FragColor = vec4(n, 1.0);
 } 

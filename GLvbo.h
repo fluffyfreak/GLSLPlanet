@@ -7,7 +7,7 @@
 // Include GLEE to get definitions for GLuint and GLenum... yes Andy you should do this cleaner!
 #include "glew.h"
 
-class CGLvbo
+class GLVbo
 {
 private:
 	void Init(const int nElements, const void *pVertexBuf, const void *pNormalBuf=nullptr, const void *pUVBuf=nullptr, GLenum nUsage=GL_STATIC_DRAW);	// Or GL_DYNAMIC_DRAW
@@ -20,8 +20,8 @@ protected:
 	GLuint mUVObjId;
 
 public:
-	CGLvbo(const int nElements, const void *pVertexBuf, const void *pNormalBuf=nullptr, const void *pUVBuf=nullptr, GLenum nUsage=GL_STATIC_DRAW);	// Or GL_DYNAMIC_DRAW
-	~CGLvbo();
+	GLVbo(const int nElements, const void *pVertexBuf, const void *pNormalBuf=nullptr, const void *pUVBuf=nullptr, GLenum nUsage=GL_STATIC_DRAW);	// Or GL_DYNAMIC_DRAW
+	~GLVbo();
 
 	void Bind() const;
 	void Release() const;

@@ -33,24 +33,24 @@ void main()
 	uv = vertexUVs;
 
 	// get the uv offsets
-	float x = vertexUVs.x;
-	float y = vertexUVs.y;
-	float xm1 = x-fracStep;
+	float x = uv.x;
+	float y = uv.y;
+	float xn1 = x-fracStep;
 	float xp1 = x+fracStep;
-	float ym1 = y-fracStep;
+	float yn1 = y-fracStep;
 	float yp1 = y+fracStep;
 
 	// get the heights
-	float hxm1y = (texture2D(texHeightmap, vec2(xm1,y)).x * heightscale) + 1.0;
-	float hxp1y = (texture2D(texHeightmap, vec2(xp1,y)).x * heightscale) + 1.0;
-	float hxym1 = (texture2D(texHeightmap, vec2(x,ym1)).x * heightscale) + 1.0;
-	float hxyp1 = (texture2D(texHeightmap, vec2(x,yp1)).x * heightscale) + 1.0;
+	float hxn1y = 1.0;//(texture2D(texHeightmap, vec2(xn1,y)).x * heightscale) + 1.0;
+	float hxp1y = 1.0;//(texture2D(texHeightmap, vec2(xp1,y)).x * heightscale) + 1.0;
+	float hxyn1 = 1.0;//(texture2D(texHeightmap, vec2(x,yn1)).x * heightscale) + 1.0;
+	float hxyp1 = 1.0;//(texture2D(texHeightmap, vec2(x,yp1)).x * heightscale) + 1.0;
 
 	// normal
-	vec3 x1 = GetSpherePoint(xm1,y) * hxm1y;
-	vec3 x2 = GetSpherePoint(xp1,y) * hxm1y;
-	vec3 y1 = GetSpherePoint(x,ym1) * hxm1y;
-	vec3 y2 = GetSpherePoint(x,yp1) * hxm1y;
+	vec3 x1 = GetSpherePoint(xn1,y) * hxn1y;
+	vec3 x2 = GetSpherePoint(xp1,y) * hxp1y;
+	vec3 y1 = GetSpherePoint(x,yn1) * hxyn1;
+	vec3 y2 = GetSpherePoint(x,yp1) * hxyp1;
 
 	vec3 xNormal = normalize(cross((x2-x1),(y2-y1)));
 
@@ -58,7 +58,8 @@ void main()
 	// Only correct if ModelMatrix does not scale the model ! Use its inverse transpose if not.
 	normal = (V * M * vec4(xNormal,0)).xyz;
 
-	float height = (texture2D(texHeightmap, vertexUVs).x * heightscale) + 1.0; 
-	vec3 p = vertexPos * height * radius;
-	gl_Position = MVP * vec4(p,1.0);
+	float height = (texture2D(texHeightmap, uv).x * heightscale) + 1.0;
+	vec3 p = GetSpherePoint(uv.x, uv.y);
+
+	gl_Position = MVP * vec4(p * height * radius, 1.0);
 } 

@@ -13,7 +13,7 @@
 class CGLquad
 {
 private:
-	CGLvbo mVBO;
+	GLVbo mVBO;
 
 public:
 	CGLquad(const bool bNormals_, const bool bUVs_);
@@ -26,7 +26,7 @@ class CGLcube
 {
 private:
 	static const uint32_t scNumFaces = 6;
-	CGLvbo *mpVBO[scNumFaces];
+	GLVbo *mpVBO[scNumFaces];
 	GLuint	mFaceTextures[scNumFaces];
 #ifdef _DEBUG
 	glm::vec4 mColours[scNumFaces];

@@ -72,7 +72,6 @@ void TerrainPatch::GenerateMesh() {
 	////////////////////////////////////////////////////////////////
 	// Create the base mesh that the heightmap will modify
 	glm::vec3 *vts = mContext.vertexs();
-	GLfloat *pUV = mContext.uvs();
 	assert(nullptr!=vts);
 	const float fracStep = mContext.meshLerpStep();
 	for (uint32_t y=0; y<mContext.edgeLen(); y++) {
@@ -82,17 +81,13 @@ void TerrainPatch::GenerateMesh() {
 			assert(xfrac<=1.0 && yfrac<=1.0);
 			const glm::vec3 p = GetSpherePoint(xfrac, yfrac);
 			*(vts++) = p;
-
-			*(pUV++) = xfrac;
-			*(pUV++) = yfrac;
 		}
 	}
 	assert(vts == &mContext.vertexs()[mContext.NUM_MESH_VERTS()]);
-	assert(pUV == &mContext.uvs()[mContext.NUM_MESH_VERTS()*2]);
 
 	// now create the VBO
 	assert(nullptr==mVBO);
-	mVBO = new CGLvbo( mContext.NUM_MESH_VERTS(), &mContext.vertexs()[0], nullptr, mContext.uvs() );
+	mVBO = new GLVbo( mContext.NUM_MESH_VERTS(), &mContext.vertexs()[0], nullptr, mContext.uvs() );
 }
 
 void TerrainPatch::ReceiveHeightmaps(const SSplitResult *psr)
@@ -187,7 +182,7 @@ void TerrainPatch::Render()
 		glBindTexture(GL_TEXTURE_2D, mHeightmap);
 
 		assert(nullptr != mVBO);
-		ScopedBindRelease<CGLvbo> vbo(*mVBO);
+		ScopedBindRelease<GLVbo> vbo(*mVBO);
 			
 		// Index buffer
 		const GLuint iBufIndex = determineIndexbuffer();
@@ -225,7 +220,7 @@ void TerrainPatch::LODUpdate(const glm::vec3 &campos) {
 		}
 		const float centroidDist = glm::length(campos - mCentroid);
 		const bool errorSplit = (centroidDist < mRoughLength);
-		if( !(canSplit && (mDepth < GEOPATCH_MAX_DEPTH) && errorSplit) ) 
+		if( !(canSplit && (mDepth < 1/*GEOPATCH_MAX_DEPTH*/) && errorSplit) ) 
 		{
 			canSplit = false;
 		}

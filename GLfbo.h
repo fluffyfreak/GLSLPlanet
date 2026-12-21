@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-class CGLfbo
+class GLFbo
 {
 private:
 	uint32_t mFBO;
@@ -15,8 +15,8 @@ private:
 	const uint32_t mHeight;
 
 public:
-	CGLfbo(const uint32_t width, const uint32_t height);
-	~CGLfbo();
+	GLFbo(const uint32_t width, const uint32_t height);
+	~GLFbo();
 
 	void Bind() const;
 	void Release() const;

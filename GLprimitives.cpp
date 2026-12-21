@@ -58,7 +58,7 @@ CGLquad::~CGLquad()
 
 void CGLquad::Render() const
 {
-	ScopedBindRelease<CGLvbo> vbo(mVBO);
+	ScopedBindRelease<GLVbo> vbo(mVBO);
 
 	// Draw the triangle !
 	glDrawArrays(GL_TRIANGLES, 0, 2*3); // From index 0 to 2*3 -> 2 triangles
@@ -109,7 +109,7 @@ CGLcube::CGLcube(const bool bNormals_, const bool bUVs_, const GLuint textures[s
 #endif
 
 	for(uint32_t i=0; i<scNumFaces; i++) {
-		mpVBO[i] = new CGLvbo( (sizeof(CubeData::s_vertex_buffer_data)/sizeof(CubeData::s_vertex_buffer_data[i])), 
+		mpVBO[i] = new GLVbo( (sizeof(CubeData::s_vertex_buffer_data)/sizeof(CubeData::s_vertex_buffer_data[i])), 
 			&CubeData::s_vertex_buffer_data[i], 
 			bNormals_	? &CubeData::s_normal_buffer_data[0]	: nullptr, 
 			bUVs_		? &CubeData::s_uv_buffer_data[0]		: nullptr);
@@ -131,7 +131,7 @@ void CGLcube::Render() const
 
 	// render each of the faces
 	for (int i=0; i<scNumFaces; i++) {
-		ScopedBindRelease<CGLvbo> vbo(*mpVBO[i]);
+		ScopedBindRelease<GLVbo> vbo(*mpVBO[i]);
 #ifdef _DEBUG
 		glUniform4fv(mColourUniform, 1, &mColours[i][0]);
 #endif

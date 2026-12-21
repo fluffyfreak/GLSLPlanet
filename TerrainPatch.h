@@ -7,7 +7,7 @@
 #include "TerrainPatchID.h"
 
 // fwd decl's
-class CGLvbo;
+class GLVbo;
 
 class TerrainPatch
 {
@@ -30,7 +30,7 @@ private:
 	float mRoughLength;
 	const TerrainPatchID mPatchID;
 
-	CGLvbo *mVBO;
+	GLVbo *mVBO;
 	GLuint mHeightmap;
 	bool mHasSplitRequest;
 

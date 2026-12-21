@@ -32,8 +32,8 @@ private:
 	const uint32_t mHalfEdgeLen;
 
 	CGLquad	mQuad;
-	//CGLvbo *mVBO;
-	CGLfbo	mFBO;
+	//GLVbo *mVBO;
+	GLFbo	mFBO;
 	
 	glm::vec3 * mVertexs;
 	glm::vec3 * mNormals;

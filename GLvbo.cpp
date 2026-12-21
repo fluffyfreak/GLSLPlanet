@@ -10,7 +10,7 @@
 
 //#define UINT_MAX (unsigned int (-1))
 
-CGLvbo::CGLvbo(const int nElements, const void *pVertexBuf, const void *pNormalBuf, const void *pUVBuf, GLenum nUsage)
+GLVbo::GLVbo(const int nElements, const void *pVertexBuf, const void *pNormalBuf, const void *pUVBuf, GLenum nUsage)
 {
 	assert(nullptr!=pVertexBuf);
 	assert(0<nElements);
@@ -23,13 +23,13 @@ CGLvbo::CGLvbo(const int nElements, const void *pVertexBuf, const void *pNormalB
 
 	Init(nElements, pVertexBuf, pNormalBuf, pUVBuf, nUsage);
 }
-CGLvbo::~CGLvbo()
+GLVbo::~GLVbo()
 {
 	Cleanup();
 }
 
 // private
-void CGLvbo::Init(const int nElements, const void *pVertexBuf, const void *pNormalBuf, const void *pUVBuf, GLenum nUsage)
+void GLVbo::Init(const int nElements, const void *pVertexBuf, const void *pNormalBuf, const void *pUVBuf, GLenum nUsage)
 {
 	assert(nullptr!=pVertexBuf);
 	assert(0<nElements);
@@ -64,7 +64,7 @@ void CGLvbo::Init(const int nElements, const void *pVertexBuf, const void *pNorm
 	// LOG_GLERROR();
 }
 
-void CGLvbo::Cleanup()
+void GLVbo::Cleanup()
 {
 	checkGLError();
 	if(mVertObjId != UINT_MAX)
@@ -105,7 +105,7 @@ void CGLvbo::Cleanup()
 	}
 }
 
-void CGLvbo::Bind() const
+void GLVbo::Bind() const
 {
 	glBindVertexArray(mVAO);
 	checkGLError();
@@ -168,7 +168,7 @@ void CGLvbo::Bind() const
 	}
 }
 
-void CGLvbo::Release() const
+void GLVbo::Release() const
 {
 	GLuint attributeIndex = 0;
 	if(mVertObjId != UINT_MAX) {
