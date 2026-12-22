@@ -220,7 +220,7 @@ void TerrainPatch::LODUpdate(const glm::vec3 &campos) {
 		}
 		const float centroidDist = glm::length(campos - mCentroid);
 		const bool errorSplit = (centroidDist < mRoughLength);
-		if( !(canSplit && (mDepth < 1/*GEOPATCH_MAX_DEPTH*/) && errorSplit) ) 
+		if( !(canSplit && (mDepth < GEOPATCH_MAX_DEPTH) && errorSplit) ) 
 		{
 			canSplit = false;
 		}

@@ -52,7 +52,7 @@ public:
 
 	// in patch surface coords, [0,1]
 	inline glm::vec3 GetSpherePoint(const float x, const float y) const {
-		return glm::normalize((mV0 + x*(1.0f-y)*(mV1-mV0) + x*y*(mV2-mV0) + (1.0f-x)*y*(mV3-mV0)));
+		return glm::normalize(mV0 + x*(1.0f-y)*(mV1-mV0) + x*y*(mV2-mV0) + (1.0f-x)*y*(mV3-mV0));
 	}
 
 	// Generates full-detail vertices, and also non-edge normals and colors

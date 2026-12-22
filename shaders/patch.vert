@@ -26,6 +26,7 @@ varying vec2 uv;
 // v[0] to v[3] are the corner vertices
 vec3 GetSpherePoint(const float x, const float y) {
 	return normalize(v0 + x*(1.0-y)*(v1-v0) + x*y*(v2-v0) + (1.0-x)*y*(v3-v0));
+	//    normalize((V0 + x*(1.0-y)*(V1-V0) + x*y*(V2-V0) + (1.0-x)*y*(V3-V0)));
 }
 
 void main()
@@ -58,8 +59,8 @@ void main()
 	// Only correct if ModelMatrix does not scale the model ! Use its inverse transpose if not.
 	normal = (V * M * vec4(xNormal,0)).xyz;
 
-	float height = (texture2D(texHeightmap, uv).x * heightscale) + 1.0;
-	vec3 p = GetSpherePoint(uv.x, uv.y);
+	vec3 p = GetSpherePoint(uv.x, uv.y); // p is wrong
 
-	gl_Position = MVP * vec4(p * height * radius, 1.0);
+	float height = (texture2D(texHeightmap, uv).x * heightscale) + 1.0;
+	gl_Position = MVP * vec4(p * radius, 1.0);
 } 
