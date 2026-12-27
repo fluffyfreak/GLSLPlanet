@@ -1,4 +1,4 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #include <cassert>
@@ -456,7 +456,7 @@ void TerrainPatchContext::renderQuad() const
 	mQuad.Render();
 	checkGLError();
 }
-
+static float s_heightscale = 0.05f;
 void TerrainPatchContext::UsePatchShader(const glm::mat4 &ViewMatrix, const glm::mat4 &ModelMatrix, const glm::mat4 &MVP) const {
 	assert(patch_prog!=UINT_MAX);
 	glUseProgram(patch_prog);
@@ -471,6 +471,6 @@ void TerrainPatchContext::UsePatchShader(const glm::mat4 &ViewMatrix, const glm:
 	const float fracStep = textureLerpStep();
 	glUniform1f(patch_fracStep, fracStep);
 	glUniform1f(patch_radius, 25.0f);
-	glUniform1f(patch_heightscale, 0.005f);
+	glUniform1f(patch_heightscale, s_heightscale);
 	checkGLError();
 }

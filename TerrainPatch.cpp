@@ -1,4 +1,4 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #include <cassert>
@@ -79,7 +79,7 @@ void TerrainPatch::GenerateMesh() {
 			const float xfrac = float(x) * fracStep;
 			const float yfrac = float(y) * fracStep;
 			assert(xfrac<=1.0 && yfrac<=1.0);
-			const glm::vec3 p = GetSpherePoint(xfrac, yfrac);
+			const glm::vec3 p = glm::vec3(xfrac, yfrac, 0.0f);
 			*(vts++) = p;
 		}
 	}

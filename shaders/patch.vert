@@ -1,4 +1,4 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 // Input vertex data, different for all executions of this shader.
@@ -26,7 +26,6 @@ varying vec2 uv;
 // v[0] to v[3] are the corner vertices
 vec3 GetSpherePoint(const float x, const float y) {
 	return normalize(v0 + x*(1.0-y)*(v1-v0) + x*y*(v2-v0) + (1.0-x)*y*(v3-v0));
-	//    normalize((V0 + x*(1.0-y)*(V1-V0) + x*y*(V2-V0) + (1.0-x)*y*(V3-V0)));
 }
 
 void main()
@@ -42,10 +41,10 @@ void main()
 	float yp1 = y+fracStep;
 
 	// get the heights
-	float hxn1y = 1.0;//(texture2D(texHeightmap, vec2(xn1,y)).x * heightscale) + 1.0;
-	float hxp1y = 1.0;//(texture2D(texHeightmap, vec2(xp1,y)).x * heightscale) + 1.0;
-	float hxyn1 = 1.0;//(texture2D(texHeightmap, vec2(x,yn1)).x * heightscale) + 1.0;
-	float hxyp1 = 1.0;//(texture2D(texHeightmap, vec2(x,yp1)).x * heightscale) + 1.0;
+	float hxn1y = (texture2D(texHeightmap, vec2(xn1,y)).x * heightscale) + 1.0;
+	float hxp1y = (texture2D(texHeightmap, vec2(xp1,y)).x * heightscale) + 1.0;
+	float hxyn1 = (texture2D(texHeightmap, vec2(x,yn1)).x * heightscale) + 1.0;
+	float hxyp1 = (texture2D(texHeightmap, vec2(x,yp1)).x * heightscale) + 1.0;
 
 	// normal
 	vec3 x1 = GetSpherePoint(xn1,y) * hxn1y;
@@ -59,8 +58,8 @@ void main()
 	// Only correct if ModelMatrix does not scale the model ! Use its inverse transpose if not.
 	normal = (V * M * vec4(xNormal,0)).xyz;
 
-	vec3 p = GetSpherePoint(uv.x, uv.y); // p is wrong
+	vec3 p = GetSpherePoint(uv.x, uv.y);
 
 	float height = (texture2D(texHeightmap, uv).x * heightscale) + 1.0;
-	gl_Position = MVP * vec4(p * radius, 1.0);
+	gl_Position = MVP * vec4(p * (radius + height), 1.0);
 } 

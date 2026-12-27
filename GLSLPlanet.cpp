@@ -319,7 +319,6 @@ int main()
 	glEnable(GL_CULL_FACE);
 	//glCullFace(GL_FRONT);
 	checkGLError();
-	glDisable(GL_CULL_FACE);
 
 	// a little aside, this calculates the radius(R) of a torus
 	// the generates 1g for a given rpm.
