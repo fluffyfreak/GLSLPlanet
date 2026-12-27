@@ -1,17 +1,18 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #include "shaderHelper.h"
-#include "glew.h"
-#include <gl\GLU.h>
+#include "GL/glew.h"
 #include <cstdio>
-
+#ifdef MSVC
 #include <direct.h>
-
+#endif //MSVC
 #include <sstream>
 
 #include "utils.h"
-#include "TextFile.h"
+#include "textfile.h"
+#include <algorithm>
+#include <sys/stat.h>
 
 std::string GetBaseFilename(const char *filename)
 {
@@ -41,7 +42,7 @@ bool LoadShader( unsigned int &prog, const std::string &vertstr, const std::stri
 {
 	bool success = true;
 	GLuint v,f;
-	std::string vs("#version 120\n\n"), fs("#version 120\n\n");
+	std::string vs("#version 150\n\n"), fs("#version 150\n\n");
 	const int MaxInfoLogLength = 2048;
 	GLchar infoLog[MaxInfoLogLength];
 	GLsizei length=0;
@@ -155,7 +156,11 @@ bool LoadShader( unsigned int &prog, const std::string &vertstr, const std::stri
 	const std::string outfile = RemovePath(GetBaseFilename(lastLibLoadedName.c_str()));
 	const std::string logExt = success ? ".log" : ".err";
 	
+#ifdef MSVC
 	_mkdir("./logs");
+#else
+	mkdir("./logs", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+#endif
 	textFileWrite( ("./logs/"+outfile+logExt).c_str(), log.str().c_str() );
 
 	return success;

@@ -1,4 +1,4 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 // Include standard headers
@@ -9,10 +9,10 @@
 #include <cassert>
 
 // GLew
-#include "glew.h"
+#include "GL/glew.h"
 
 // Include GLFW
-#include "glfw3.h"
+#include "GLFW/glfw3.h"
 
 // Include GLM
 #include <glm/glm.hpp>
@@ -29,12 +29,16 @@
 #include "shaderHelper.h"
 #include "TerrainMesh.h"
 
-#include "TextFile.h"
+#include "textfile.h"
+#ifdef MSVC
 #include <direct.h>
+#endif //MSVC
 #include <sstream>
+#include <sys/stat.h>
+#include <unistd.h>
 
 // Making this run in nVidia fixes everything, it's fucked on Intel UHD... suspect there's something wrong with the shaders in that case
-#if 1
+#if MSVC
 typedef unsigned long       DWORD;
 extern "C" {
 	// This is the quickest and easiest way to enable using the nVidia GPU on a Windows laptop with a dedicated nVidia GPU and Optimus tech.
@@ -50,7 +54,9 @@ extern "C" {
 
 #define USE_POLAR_COORDS 0
 
+#ifndef M_PI
 #define M_PI   3.14159265358979323846264338327950288f
+#endif //M_PI
 #define DEGTORAD(angleInDegrees) ((angleInDegrees) * M_PI / 180.0f)
 #define RADTODEG(angleInRadians) ((angleInRadians) * 180.0f / M_PI)
 
@@ -197,7 +203,7 @@ void HackyImguiWindow(TerrainMesh* _pSphere)
 void QuaternionRotate(glm::quat &toRot, const glm::vec3& axis, float angle)
 {
 	float angleRad = glm::radians(angle);
-	auto& axisNorm = glm::normalize(axis);
+	auto axisNorm = glm::normalize(axis);
 
 	float w = glm::cos(angleRad / 2.0f);
 	float v = glm::sin(angleRad / 2.0f);
@@ -233,7 +239,7 @@ int main()
 	// Open a window and create its OpenGL context
 	if( !PrimaryWindow )
 	{
-		fprintf( stderr, "Failed to open GLFW window. If you have an Intel GPU, they are not 3.3 compatible. Try the 2.1 version of the tutorials.\n" );
+		fprintf( stderr, "Failed to open GLFW window.\n" );
 		glfwTerminate();
 		return -1;
 	}
@@ -254,19 +260,31 @@ int main()
 	log << "--------------------------\n" << 
 		"OpenGL details: \n -- VERSION: \"" << pVerStr << "\"\n -- VENDOR: \"" << pVenStr << "\"\n" <<
 		" -- RENDERER: " << pRenStr << "\"\n -- SHADING LANGUAGE VERSION: " << pSLVStr << std::endl;
-
+	log << "--------------------------\n" << 
+		"GLFW details: \n -- VERSION: \"" << major << ", " << minor << ", " << rev << std::endl;
 
 	//const GLboolean bInitOk = GLeeInit();
 	//assert(bInitOk == GL_TRUE);
 
+#ifdef MSVC
+	_mkdir("./logs");
+#else
+	mkdir("./logs", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+#endif
+
 	glewExperimental = true;
-	GLenum glew_err;
-	if ((glew_err = glewInit()) != GLEW_OK) {
+	GLenum glew_err = glewInit();
+#ifdef GLEW_ERROR_NO_GLX_DISPLAY
+	if (glew_err == GLEW_ERROR_NO_GLX_DISPLAY && glfwGetPlatform() == GLFW_PLATFORM_WAYLAND) {
+		log << "Ignoring GLEW_ERROR_NO_GLX_DISPLAY as the video backend does not support GLX." << std::endl;
+		glew_err = GLEW_OK;
+	}
+#endif
+	if (glew_err != GLEW_OK) {
 		log << "GLEW initialisation failed: " << glewGetErrorString(glew_err) << std::endl;
+		textFileWrite("./logs/opengl.log", log.str().c_str());
 		assert(false);
 	}
-
-	_mkdir("./logs");
 	textFileWrite("./logs/opengl.log", log.str().c_str());
 
 	int MaxVertexTextureImageUnits;
@@ -368,7 +386,11 @@ int main()
 		double deltaTime = (currTime - prevTime);
 		prevTime = currTime;
 		if (deltaTime <= 0.0004) {
+			#ifdef MSVC
 			_sleep(0);
+			#else
+			sleep(0);
+			#endif
 		}
 
 		////////////////////////////////////////////////////////////////
@@ -479,7 +501,7 @@ int main()
 
 		////////////////////////////////////////////////////////////////
 		// Compute the MVP matrix from keyboard and mouse input
-		// Projection matrix : 45° Field of View, 4:3 ratio, display range : 0.1 unit <-> 1000 units
+		// Projection matrix : 45ï¿½ Field of View, 4:3 ratio, display range : 0.1 unit <-> 1000 units
 		glm::mat4 ProjectionMatrix = glm::perspective(45.0f, aspect, 0.1f, 1000.f);
 		
 #if USE_POLAR_COORDS

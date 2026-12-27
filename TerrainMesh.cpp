@@ -1,4 +1,4 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #include <cassert>
@@ -194,12 +194,12 @@ void TerrainMesh::BuildFirstPatches()
 
 	const uint64_t maxShiftDepth = TerrainPatchID::MAX_SHIFT_DEPTH;
 
-	mGeoPatches[0] = new TerrainPatch(*mGeoPatchContext, this, p1, p2, p3, p4, 0, (0i64 << maxShiftDepth));
-	mGeoPatches[1] = new TerrainPatch(*mGeoPatchContext, this, p4, p3, p7, p8, 0, (1i64 << maxShiftDepth));
-	mGeoPatches[2] = new TerrainPatch(*mGeoPatchContext, this, p1, p4, p8, p5, 0, (2i64 << maxShiftDepth));
-	mGeoPatches[3] = new TerrainPatch(*mGeoPatchContext, this, p2, p1, p5, p6, 0, (3i64 << maxShiftDepth));
-	mGeoPatches[4] = new TerrainPatch(*mGeoPatchContext, this, p3, p2, p6, p7, 0, (4i64 << maxShiftDepth));
-	mGeoPatches[5] = new TerrainPatch(*mGeoPatchContext, this, p8, p7, p6, p5, 0, (5i64 << maxShiftDepth));
+	mGeoPatches[0] = new TerrainPatch(*mGeoPatchContext, this, p1, p2, p3, p4, 0, (0ULL << maxShiftDepth));
+	mGeoPatches[1] = new TerrainPatch(*mGeoPatchContext, this, p4, p3, p7, p8, 0, (1ULL << maxShiftDepth));
+	mGeoPatches[2] = new TerrainPatch(*mGeoPatchContext, this, p1, p4, p8, p5, 0, (2ULL << maxShiftDepth));
+	mGeoPatches[3] = new TerrainPatch(*mGeoPatchContext, this, p2, p1, p5, p6, 0, (3ULL << maxShiftDepth));
+	mGeoPatches[4] = new TerrainPatch(*mGeoPatchContext, this, p3, p2, p6, p7, 0, (4ULL << maxShiftDepth));
+	mGeoPatches[5] = new TerrainPatch(*mGeoPatchContext, this, p8, p7, p6, p5, 0, (5ULL << maxShiftDepth));
 
 	for (int i=0; i<NUM_PATCHES; i++) {
 		for (int j=0; j<4; j++) {

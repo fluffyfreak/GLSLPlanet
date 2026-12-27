@@ -1,11 +1,11 @@
-// Copyright © 2008-2012 Pioneer Developers. See AUTHORS.txt for details
+// Copyright ï¿½ 2008-2012 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #ifndef __glvbo_h__
 #define __glvbo_h__
 
 // Include GLEE to get definitions for GLuint and GLenum... yes Andy you should do this cleaner!
-#include "glew.h"
+#include "GL/glew.h"
 
 class GLVbo
 {
