@@ -8,6 +8,7 @@
 #include "GLprimitives.h"
 #include "utils.h"
 
+#include <memory>
 #include <vector>
 
 #define TEST_CASE 0
@@ -33,7 +34,7 @@ private:
 	const uint32_t mHalfEdgeLen;
 
 	CGLquad	mQuad;
-	//GLVbo *mVBO;
+	std::unique_ptr<GLVbo> mVBO;
 	GLFbo	mFBO;
 	
 	glm::vec3 * mVertexs;
@@ -73,6 +74,8 @@ public:
 	glm::vec3 * vertexs()	const { return mVertexs; }
 	glm::vec3 * normals()	const { return mNormals; }
 	GLfloat * uvs()			const { return mUVs; }
+
+	GLVbo* VBO() const { return mVBO.get(); }
 
 	inline GLuint elementBuffers(const GLuint iBufIndex) const { 
 		assert(iBufIndex>=0 && iBufIndex<NUM_INDEX_LISTS); 

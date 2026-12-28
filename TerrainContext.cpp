@@ -248,6 +248,7 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 		}
 	}
 
+	glm::vec3 *vts = vertexs();
 	GLfloat* pUV = mUVs;
 	const float fracStep = meshLerpStep();
 	for (uint32_t y = 0; y < mEdgeLen; y++) {
@@ -255,11 +256,18 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 			const float xfrac = float(x) * fracStep;
 			const float yfrac = float(y) * fracStep;
 			assert(xfrac <= 1.0 && yfrac <= 1.0);
+			const glm::vec3 p = glm::vec3(xfrac, yfrac, 0.0f);
+			*(vts++) = p;
 			*(pUV++) = xfrac;
 			*(pUV++) = yfrac;
 		}
 	}
+	assert(vts == &vertexs()[NUM_MESH_VERTS()]);
 	assert(pUV == &mUVs[NUM_MESH_VERTS() * 2]);
+
+	// now create the VBO
+	assert(nullptr==mVBO);
+	mVBO.reset(new GLVbo( NUM_MESH_VERTS(), &vertexs()[0], nullptr, uvs()));
 
 	////////////////////////////////////////////////////////////////
 	// load the quad terrain shader(s)

@@ -24,7 +24,7 @@ TerrainPatch::TerrainPatch(const TerrainPatchContext &context_, TerrainMesh *pTe
 	const uint32_t depth_, const TerrainPatchID &ID_)
 	: mContext(context_), mpTerrainMesh(pTerrainMesh_), mV0(v0_), mV1(v1_), mV2(v2_), mV3(v3_), 
 	mClipCentroid((v0_+v1_+v2_+v3_) * 0.25f), mCentroid(glm::normalize(mClipCentroid)), mDepth(depth_), mClipRadius(0.0f), mRoughLength(0.0f), 
-	mPatchID(ID_), mHeightmap(0), mVBO(nullptr), mHasSplitRequest(false), parent(nullptr)
+	mPatchID(ID_), mHeightmap(0), mHasSplitRequest(false), parent(nullptr)
 {
 	for (int i=0; i<NUM_KIDS; i++) {
 		edgeFriend[i]	= nullptr;
@@ -61,33 +61,6 @@ TerrainPatch::~TerrainPatch()
 		glDeleteTextures(1, &mHeightmap);
 		checkGLError();
 	}
-	if( mVBO ) {
-		delete mVBO;
-		mVBO = nullptr;
-	}
-}
-
-// Generates full-detail vertices, and also non-edge normals and colors
-void TerrainPatch::GenerateMesh() {
-	////////////////////////////////////////////////////////////////
-	// Create the base mesh that the heightmap will modify
-	glm::vec3 *vts = mContext.vertexs();
-	assert(nullptr!=vts);
-	const float fracStep = mContext.meshLerpStep();
-	for (uint32_t y=0; y<mContext.edgeLen(); y++) {
-		for (uint32_t x=0; x<mContext.edgeLen(); x++) {
-			const float xfrac = float(x) * fracStep;
-			const float yfrac = float(y) * fracStep;
-			assert(xfrac<=1.0 && yfrac<=1.0);
-			const glm::vec3 p = glm::vec3(xfrac, yfrac, 0.0f);
-			*(vts++) = p;
-		}
-	}
-	assert(vts == &mContext.vertexs()[mContext.NUM_MESH_VERTS()]);
-
-	// now create the VBO
-	assert(nullptr==mVBO);
-	mVBO = new GLVbo( mContext.NUM_MESH_VERTS(), &mContext.vertexs()[0], nullptr, mContext.uvs() );
 }
 
 void TerrainPatch::ReceiveHeightmaps(const SSplitResult *psr)
@@ -129,9 +102,6 @@ void TerrainPatch::ReceiveHeightmaps(const SSplitResult *psr)
 		kids[3]->edgeFriend[2] = GetEdgeFriendForKid(3, 2);
 		kids[3]->edgeFriend[3] = GetEdgeFriendForKid(3, 3);
 		kids[0]->parent = kids[1]->parent = kids[2]->parent = kids[3]->parent = this;
-		for (int i=0; i<4; i++) {
-			kids[i]->GenerateMesh();
-		}
 		for (int i=0; i<4; i++) {
 			if(edgeFriend[i]) {
 				edgeFriend[i]->NotifyEdgeFriendSplit(this);
@@ -181,8 +151,8 @@ void TerrainPatch::Render()
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, mHeightmap);
 
-		assert(nullptr != mVBO);
-		ScopedBindRelease<GLVbo> vbo(*mVBO);
+		assert(nullptr != mContext.VBO());
+		ScopedBindRelease<GLVbo> vbo(*mContext.VBO());
 			
 		// Index buffer
 		const GLuint iBufIndex = determineIndexbuffer();
