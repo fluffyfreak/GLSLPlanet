@@ -4,7 +4,9 @@
 #ifndef __TERRAINPATCH_H__
 #define __TERRAINPATCH_H__
 
+#include "TerrainMesh.h"
 #include "TerrainPatchID.h"
+#include "utils.h"
 
 // fwd decl's
 class GLVbo;
