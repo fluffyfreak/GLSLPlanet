@@ -10,6 +10,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #define TEST_CASE 0
 
