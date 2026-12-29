@@ -109,49 +109,6 @@ struct TFPSCamera
 
 glm::vec3 samplingPos;
 
-void ShowImguiWindow()
-{
-	// Exceptionally add an extra assert here for people confused about initial Dear ImGui setup
-	// Most functions would normally just assert/crash if the context is missing.
-	IM_ASSERT(ImGui::GetCurrentContext() != NULL && "Missing Dear ImGui context. Refer to examples app!");
-	
-	bool* p_open = nullptr;
-	ImGuiWindowFlags window_flags = ImGuiWindowFlags_MenuBar;
-	//if (no_titlebar)        window_flags |= ImGuiWindowFlags_NoTitleBar;
-	//if (no_scrollbar)       window_flags |= ImGuiWindowFlags_NoScrollbar;
-	//if (!no_menu)           window_flags |= ImGuiWindowFlags_MenuBar;
-	//if (no_move)            window_flags |= ImGuiWindowFlags_NoMove;
-	//if (no_resize)          window_flags |= ImGuiWindowFlags_NoResize;
-	//if (no_collapse)        window_flags |= ImGuiWindowFlags_NoCollapse;
-	//if (no_nav)             window_flags |= ImGuiWindowFlags_NoNav;
-	//if (no_background)      window_flags |= ImGuiWindowFlags_NoBackground;
-	//if (no_bring_to_front)  window_flags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
-	//if (unsaved_document)   window_flags |= ImGuiWindowFlags_UnsavedDocument;
-	//if (no_close)           p_open = NULL; // Don't pass our bool* to Begin
-
-	// Main body of the Demo window starts here.
-	if (!ImGui::Begin("Menu", p_open, window_flags))
-	{
-		// Early out if the window is collapsed, as an optimization.
-		ImGui::End();
-		return;
-	}
-
-	// Basic info
-	ImGuiContext& g = *ImGui::GetCurrentContext();
-	ImGuiIO& io = g.IO;
-	ImGui::Text("Dear ImGui %s", ImGui::GetVersion());
-	ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
-	//ImGui::Text("%d vertices, %d indices (%d triangles)", io.MetricsRenderVertices, io.MetricsRenderIndices, io.MetricsRenderIndices / 3);
-	//ImGui::Text("%d visible windows, %d current allocations", io.MetricsRenderWindows, g.DebugAllocInfo.TotalAllocCount - g.DebugAllocInfo.TotalFreeCount);
-	//SameLine(); if (SmallButton("GC")) { g.GcCompactAll = true; }
-
-	ImGui::Separator();
-
-	// Always end
-	ImGui::End();
-}
-
 void HackyImguiWindow(TerrainMesh* _pSphere)
 {
 	// Exceptionally add an extra assert here for people confused about initial Dear ImGui setup
@@ -356,8 +313,6 @@ int main()
 	const float geoSphereRadius = 25.0f;
 
 	bool bUseWireframe = false;
-	bool bShowDemo = false;
-	bool bShowMenu = false;
 	bool bUseSamplerPos = false;
 
 	glfwSetScrollCallback(PrimaryWindow, ScrollFunc);
@@ -422,21 +377,12 @@ int main()
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
-		if (bShowDemo) ImGui::ShowDemoWindow(); // Show demo window! :)
-		if (bShowMenu) ShowImguiWindow();
 		HackyImguiWindow(pSphere);
 
 		////////////////////////////////////////////////////////////////
 		// update the key input
 		if (NKeyboard::GetKeyState(GLFW_KEY_T) == NKeyboard::eKeyPressed) {
 			bUseWireframe = !bUseWireframe;
-		}
-
-		//if (NKeyboard::GetKeyState(GLFW_KEY_R) == NKeyboard::eKeyPressed) {
-		//	bShowDemo = !bShowDemo;
-		//}
-		if (NKeyboard::GetKeyState(GLFW_KEY_I) == NKeyboard::eKeyPressed) {
-			bShowMenu = !bShowMenu;
 		}
 
 		if (NKeyboard::GetKeyState(GLFW_KEY_C) == NKeyboard::eKeyPressed) {
@@ -453,7 +399,7 @@ int main()
 
 		////////////////////////////////////////////////////////////////
 		// update the user mouse input
-		if (!bShowDemo && !bShowMenu)
+		if (true)
 		{
 			{
 				zoomDist += float(mouseW) * 0.1f;
