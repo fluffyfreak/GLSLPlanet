@@ -23,7 +23,7 @@ void main()
 	//vec3 n = normalize((V * M * vec4(normal,0)).xyz);
 	vec3 n = normalize(normal);
 
-#if 1
+#if 0
 	float intensity = dot(lightDir,n) * texture2D(texHeightmap, uv).r;
 	gl_FragColor = in_colour * (1.0+intensity)*0.5;
 #else

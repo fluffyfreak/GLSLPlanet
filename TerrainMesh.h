@@ -12,6 +12,7 @@
 
 // Include GLM
 #include <glm/glm.hpp>
+#include <string>
 
 static const uint32_t NUM_SIDES = 6;
 
@@ -99,6 +100,7 @@ public:
 
 	size_t GetNumberOfHeightmapGenerators() const;
 	size_t GetCurrentHeightmapProgIndex() const;
+	const std::string& GetCurrentHeightmapGenName() const;
 	void Reset(const size_t newGeneratorIndex);
 
 	size_t GetNumSplitRequestsPending() const { return mSplitRequestDescriptions.size(); }

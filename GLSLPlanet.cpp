@@ -196,6 +196,8 @@ void HackyImguiWindow(TerrainMesh* _pSphere)
 
 	ImGui::Separator();
 
+	ImGui::Text("Heightmap Program Index - %ld, \nName - %s", _pSphere->GetCurrentHeightmapProgIndex(), _pSphere->GetCurrentHeightmapGenName().c_str());
+
 	// Always end
 	ImGui::End();
 }
@@ -444,7 +446,7 @@ int main()
 		if (NKeyboard::GetKeyState(GLFW_KEY_X) == NKeyboard::eKeyPressed) {
 			size_t currIdx = pSphere->GetCurrentHeightmapProgIndex();
 			++currIdx;
-			currIdx = currIdx % pSphere->GetNumberOfHeightmapGenerators();
+			currIdx = currIdx % (pSphere->GetNumberOfHeightmapGenerators()-1);
 			pSphere->Reset(currIdx);
 		}
 		

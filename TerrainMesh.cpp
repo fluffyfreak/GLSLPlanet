@@ -222,6 +222,12 @@ size_t TerrainMesh::GetCurrentHeightmapProgIndex() const
 	return mGeoPatchContext ? mGeoPatchContext->GetCurrentHeightmapProgIndex() : 0;
 }
 
+const std::string deadstring("none");
+const std::string& TerrainMesh::GetCurrentHeightmapGenName() const 
+{
+	return mGeoPatchContext ? mGeoPatchContext->GetCurrentHeightmapGenName() : deadstring;
+}
+
 void TerrainMesh::Reset(const size_t newGeneratorIndex)
 {
 	for (int i = 0; i < NUM_PATCHES; i++) {

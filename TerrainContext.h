@@ -116,12 +116,15 @@ private:
 		GLint heightmap;
 	};
 	std::vector<SHeightmapGen> mHeightmapProgs;
+	std::vector<std::string> mHeightmapProgNames;
 	size_t mCurrentHeightmapProg;
 public:
 	const SHeightmapGen& GetHeightmapGenData()	const { return mHeightmapProgs[mCurrentHeightmapProg]; }
 	size_t GetNumberOfHeightmapGenerators() const { return mHeightmapProgs.size(); }
 	size_t GetCurrentHeightmapProgIndex() const { return mCurrentHeightmapProg; }
 	void SetCurrentHeightmapProgIndex(size_t newIndex) { mCurrentHeightmapProg = Clamp<size_t>(newIndex, 0, GetNumberOfHeightmapGenerators()); }
+	const std::string& GetCurrentHeightmapGenName() { return mHeightmapProgNames[mCurrentHeightmapProg]; }
+
 	void renderHeightmap(const glm::vec3 &v0, const glm::vec3 &v1, const glm::vec3 &v2, const glm::vec3 &v3, const uint32_t targetTex) const;
 	void renderQuad() const;
 

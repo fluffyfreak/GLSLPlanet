@@ -338,6 +338,7 @@ TerrainPatchContext::TerrainPatchContext(const uint32_t edgeLen) :
 
 		checkGLError();
 		mHeightmapProgs.push_back(hProg);
+		mHeightmapProgNames.push_back(shaderFilenames[shdFnameIdx]);
 		noiseyBinding.pop_back();
 		shdFnameIdx++;
 	}
