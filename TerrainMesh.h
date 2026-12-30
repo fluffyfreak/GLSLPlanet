@@ -4,7 +4,11 @@
 #ifndef __TERRAINMESH_H__
 #define __TERRAINMESH_H__
 
+#ifdef WIN32
+#include "glew.h"
+#else
 #include "GL/glew.h"
+#endif //WIN32
 
 #include "TerrainPatchID.h"
 

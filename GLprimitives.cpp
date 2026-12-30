@@ -3,7 +3,11 @@
 
 #include "GLprimitives.h"
 // GLew
+#ifdef WIN32
+#include "glew.h"
+#else
 #include "GL/glew.h"
+#endif //WIN32
 #include "utils.h"
 
 // Include GLM

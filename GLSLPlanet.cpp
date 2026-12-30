@@ -9,7 +9,11 @@
 #include <cassert>
 
 // GLew
+#ifdef WIN32
+#include "glew.h"
+#else
 #include "GL/glew.h"
+#endif //WIN32
 
 // Include GLFW
 #include "GLFW/glfw3.h"
@@ -30,12 +34,14 @@
 #include "TerrainMesh.h"
 
 #include "textfile.h"
-#ifdef MSVC
+#ifdef WIN32
 #include <direct.h>
-#endif //MSVC
+#endif //WIN32
 #include <sstream>
 #include <sys/stat.h>
+#ifndef WIN32
 #include <unistd.h>
+#endif //WIN32
 
 // Making this run in nVidia fixes everything, it's fucked on Intel UHD... suspect there's something wrong with the shaders in that case
 #if MSVC
@@ -225,7 +231,7 @@ int main()
 	//const GLboolean bInitOk = GLeeInit();
 	//assert(bInitOk == GL_TRUE);
 
-#ifdef MSVC
+#ifdef WIN32
 	_mkdir("./logs");
 #else
 	mkdir("./logs", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
@@ -342,7 +348,7 @@ int main()
 		double deltaTime = (currTime - prevTime);
 		prevTime = currTime;
 		if (deltaTime <= 0.0004) {
-			#ifdef MSVC
+			#ifdef WIN32
 			_sleep(0);
 			#else
 			sleep(0);

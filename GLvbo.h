@@ -5,7 +5,11 @@
 #define __glvbo_h__
 
 // Include GLEE to get definitions for GLuint and GLenum... yes Andy you should do this cleaner!
+#ifdef WIN32
+#include "glew.h"
+#else
 #include "GL/glew.h"
+#endif //WIN32
 
 class GLVbo
 {

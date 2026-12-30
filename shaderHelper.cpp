@@ -2,11 +2,15 @@
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
 #include "shaderHelper.h"
+#ifdef WIN32
+#include "glew.h"
+#else
 #include "GL/glew.h"
+#endif //WIN32
 #include <cstdio>
-#ifdef MSVC
+#ifdef WIN32
 #include <direct.h>
-#endif //MSVC
+#endif //WIN32
 #include <sstream>
 
 #include "utils.h"
@@ -156,7 +160,7 @@ bool LoadShader( unsigned int &prog, const std::string &vertstr, const std::stri
 	const std::string outfile = RemovePath(GetBaseFilename(lastLibLoadedName.c_str()));
 	const std::string logExt = success ? ".log" : ".err";
 	
-#ifdef MSVC
+#ifdef WIN32
 	_mkdir("./logs");
 #else
 	mkdir("./logs", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
