@@ -188,8 +188,12 @@ int main()
 	}
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+#if defined(__aarch64__) || defined(_M_ARM64)
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+#else
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
+#endif
 	
 	GLFWmonitor *PrimaryMonitor = glfwGetPrimaryMonitor();
 
@@ -202,9 +206,11 @@ int main()
 	GLFWwindow *PrimaryWindow = glfwCreateWindow( screen_width, screen_height, "GLSLPlanet", NULL, NULL);
 
 	// Open a window and create its OpenGL context
-	if( !PrimaryWindow )
+	if( !PrimaryWindow)
 	{
-		fprintf( stderr, "Failed to open GLFW window.\n" );
+		const char *description;
+		glfwGetError(&description);
+		fprintf( stderr, "Failed to open GLFW window: %s\n", description);
 		glfwTerminate();
 		return -1;
 	}

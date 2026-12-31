@@ -46,7 +46,11 @@ bool LoadShader( unsigned int &prog, const std::string &vertstr, const std::stri
 {
 	bool success = true;
 	GLuint v,f;
+#if defined(__aarch64__) || defined(_M_ARM64)
+	std::string vs("#version 140\n\n"), fs("#version 140\n\n");
+#else
 	std::string vs("#version 150\n\n"), fs("#version 150\n\n");
+#endif
 	const int MaxInfoLogLength = 2048;
 	GLchar infoLog[MaxInfoLogLength];
 	GLsizei length=0;
